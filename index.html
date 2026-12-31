@@ -14,6 +14,7 @@ h1{font-size:28px;margin:6px 0 4px;letter-spacing:-.02em}h2{font-size:13px;text-
 .mut{color:var(--mut);font-size:13px}
 .hero{background:linear-gradient(135deg,#c8f542,#7fd85a);color:var(--on);border-radius:22px;padding:18px 20px;margin:8px 0 14px}
 .hero .big{font-size:52px;font-weight:800;line-height:1}
+.v.zm{border:1px dashed #f5a524;flex-basis:auto}.v.zm small{color:#f5a524}.v.zm em{display:block;font-size:12px;font-style:normal;opacity:.8}
 .h-plan{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
 .h-nr{display:flex;align-items:center;gap:12px;margin:8px 0 12px}.h-nr span:last-child{font-size:18px;font-weight:700;line-height:1.2}
 .h-dol{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid rgba(21,24,12,.2);padding-top:10px}.h-dol small{display:block;font-size:11px;opacity:.7}.h-dol b{font-size:16px}
@@ -506,8 +507,8 @@ train(){const p=plans().find(x=>x.t&&x.n>=12);if(!p)return '<p class="mut">Brak 
  if(!draft.reczna)draft.data=today();
  const h=history();
  const rows=t.rows.map(([n,v],i)=>{const{last,cel}=info(t,v),d=draft.ex[n]||{},nazwa=d.alt||canon(n),[s,r,k]=d.alt?split(h[d.alt]?.at(-1)?.val):split(cel||last);
-  const past=d.alt?(h[d.alt]||[]).filter(e=>e.d<draft.data).slice(-3).map(e=>({d:e.d,x:e.val})):p.t.flatMap(u=>u.rows.filter(r=>r[0]===n).flatMap(r=>r[1].map((x,j)=>({x,d:u.dates[j]})))).filter(e=>e.d&&e.d<draft.data&&e.x&&e.x!=='-'&&!zam(e.x)).sort((a,b)=>a.d<b.d?-1:1);
-  return '<div class="card'+(d.ok?' ok':'')+'"><div class="name">'+esc(n)+'</div>'+wybor(n,i,d.alt)+miesnie(nazwa)+(OPISY[nazwa]?'<p class="opis">'+esc(OPISY[nazwa])+'</p>':'')+(META[nazwa]?'<p class="opis">tempo '+META[nazwa].tempo+'</p>':'')+(past.length?'<div class="vals">'+past.map(e=>'<span class="v"><small>'+pl(e.d)+(d.alt?'.'+e.d.slice(2,4):'')+'</small>'+esc(e.x)+'</span>').join('')+'</div>':'<div class="mut">'+(d.alt?'pierwszy raz – dobierz ciężar':'pierwszy raz w tym planie')+'</div>')+
+  const past=d.alt?(h[d.alt]||[]).filter(e=>e.d<draft.data).slice(-3).map(e=>({d:e.d,x:e.val})):p.t.flatMap(u=>u.rows.filter(r=>r[0]===n).flatMap(r=>r[1].map((x,j)=>({x,d:u.dates[j]})))).filter(e=>e.d&&e.d<draft.data&&e.x&&e.x!=='-').sort((a,b)=>a.d<b.d?-1:1);
+  return '<div class="card'+(d.ok?' ok':'')+'"><div class="name">'+esc(n)+'</div>'+wybor(n,i,d.alt)+miesnie(nazwa)+(OPISY[nazwa]?'<p class="opis">'+esc(OPISY[nazwa])+'</p>':'')+(META[nazwa]?'<p class="opis">tempo '+META[nazwa].tempo+'</p>':'')+(past.length?'<div class="vals">'+past.map(e=>{const z=zam(e.x);return '<span class="v'+(z?' zm':'')+'"><small>'+pl(e.d)+(d.alt?'.'+e.d.slice(2,4):'')+(z?' · zamiennik':'')+'</small>'+(z?'<em>'+esc(z.n)+'</em>':'')+esc(z?z.val:e.x)+'</span>'}).join('')+'</div>':'<div class="mut">'+(d.alt?'pierwszy raz – dobierz ciężar':'pierwszy raz w tym planie')+'</div>')+
   '<div class="f">'+field(i,'s','serie',d.s??s,'numeric')+field(i,'r','powtórzenia',d.r??r,'text')+field(i,'k','kg',d.k??k,'decimal')+'</div>'+
   (d.alt?'':'<div class="sub">cel na następny raz</div><div class="f">'+[['cs','serie',d.s??s,'numeric'],['cr','powtórzenia',d.r??r,'text'],['ck','kg',d.k??k,'decimal']].map(([key,l,ph,mode])=>'<label>'+l+'<input data-i="'+i+'" data-k="'+key+'" value="'+esc(d[key]??'')+'" placeholder="'+esc(ph)+'" inputmode="'+mode+'" autocomplete="off"></label>').join('')+'</div>')+
   '<button class="done" data-ok="'+i+'" aria-pressed="'+!!d.ok+'">'+(d.ok?'✓ Zrobione':'Oznacz jako zrobione')+'</button></div>'}).join('');
