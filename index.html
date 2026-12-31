@@ -14,6 +14,9 @@ h1{font-size:28px;margin:6px 0 4px;letter-spacing:-.02em}h2{font-size:13px;text-
 .mut{color:var(--mut);font-size:13px}
 .hero{background:linear-gradient(135deg,#c8f542,#7fd85a);color:var(--on);border-radius:22px;padding:18px 20px;margin:8px 0 14px}
 .hero .big{font-size:52px;font-weight:800;line-height:1}
+.h-plan{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.h-nr{display:flex;align-items:center;gap:12px;margin:8px 0 12px}.h-nr span:last-child{font-size:18px;font-weight:700;line-height:1.2}
+.h-dol{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid rgba(21,24,12,.2);padding-top:10px}.h-dol small{display:block;font-size:11px;opacity:.7}.h-dol b{font-size:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0}
 .row{padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
 .name{font-weight:650}
@@ -509,7 +512,7 @@ train(){const p=plans().find(x=>x.t&&x.n>=12);if(!p)return '<p class="mut">Brak 
   (d.alt?'':'<div class="sub">cel na następny raz</div><div class="f">'+[['cs','serie',d.s??s,'numeric'],['cr','powtórzenia',d.r??r,'text'],['ck','kg',d.k??k,'decimal']].map(([key,l,ph,mode])=>'<label>'+l+'<input data-i="'+i+'" data-k="'+key+'" value="'+esc(d[key]??'')+'" placeholder="'+esc(ph)+'" inputmode="'+mode+'" autocomplete="off"></label>').join('')+'</div>')+
   '<button class="done" data-ok="'+i+'" aria-pressed="'+!!d.ok+'">'+(d.ok?'✓ Zrobione':'Oznacz jako zrobione')+'</button></div>'}).join('');
  const c=draft.cardio,done=t.rows.filter(([n])=>draft.ex[n]?.ok).length;
- return '<div class="seg">'+order.map(i=>'<button data-day="'+i+'" aria-pressed="'+(i===day)+'">Trening '+esc(p.t[i].name)+'</button>').join('')+'</div>'+'<div class="hero"><div>Plan '+p.n+' · trening '+esc(t.name)+'</div><div class="big">'+done+'/'+t.rows.length+'</div><div>ćwiczeń zrobionych</div></div>'+
+ return '<div class="seg">'+order.map(i=>'<button data-day="'+i+'" aria-pressed="'+(i===day)+'">Trening '+esc(p.t[i].name)+'</button>').join('')+'</div>'+heroTrening(p,t,done)+
   '<label>data treningu<input type="date" id="date" value="'+draft.data+'"></label>'+rows+
   '<h2>Cardio po treningu</h2><div class="card">'+polaCardio(c,'c')+'</div>'+
   '<button class="cta" data-finish>Zakończ trening</button><p class="mut">'+esc(note)+'</p>'+cofnijHtml()},
@@ -684,6 +687,18 @@ function zapiszCardio(){const data=cform.data||today(),c=cardioOut(cform);
 const rower=r=>/rower elektryczny/i.test(r[3]);
 const minuty=s=>String(s||'').split(/[+\/]/).reduce((a,x)=>a+(parseInt(x)||0),0);
 const slupki=v=>{const max=Math.max(...v,1);return '<div class="bars">'+v.map((c,i)=>'<div>'+c+'<i style="height:'+(c/max*75)+'%"></i>'+M[i]+'</div>').join('')+'</div>'};
+/* okienko na górze zakładki Trening */
+const WMIES=['w styczniu','w lutym','w marcu','w kwietniu','w maju','w czerwcu','w lipcu','w sierpniu','we wrześniu','w październiku','w listopadzie','w grudniu'];
+function heroTrening(p,t,done){const dzis=today(),ym=dzis.slice(0,7),m=+dzis.slice(5,7)-1;
+ const czekaja=outbox.map(o=>o.data),daty=[...S.plans.flatMap(dates),...czekaja].filter(d=>d<=dzis).sort(),ost=daty.at(-1);
+ // ta sama liczba co w Liczniku + treningi jeszcze niewysłane
+ const licznik=(S.counts[dzis.slice(0,4)]||[])[m]??new Set(S.plans.flatMap(dates).filter(d=>d.startsWith(ym))).size;
+ const zrobione=licznik+czekaja.filter(d=>d.startsWith(ym)).length,nr=ost===dzis?zrobione:zrobione+1;
+ const ile=ost?Math.round((Date.parse(dzis)-Date.parse(ost))/864e5):null;
+ const kiedy=ile==null?'brak':ile===0?'dzisiaj':ile===1?'wczoraj':ile+' dni temu';
+ return '<div class="hero"><div class="h-plan">Plan '+p.n+' · trening '+esc(t.name)+'</div><div class="h-nr"><span class="big">'+nr+'.</span><span>trening<br>'+WMIES[m]+'</span></div>'+
+ '<div class="h-dol"><div><small>ostatni trening</small><b>'+kiedy+'</b></div><div><small>ćwiczenia</small><b>'+done+' z '+t.rows.length+'</b></div></div></div>'}
+
 function licznikSilowni(){const Y=Object.keys(S.counts).sort().reverse(),y=today().slice(0,4),all=new Set(S.plans.flatMap(dates));
  const months=y=>(S.counts[y]||Array(12).fill(null)).map((c,i)=>c??[...all].filter(d=>d.startsWith(y+'-'+String(i+1).padStart(2,'0'))).length);
  const sum=a=>a.reduce((x,n)=>x+n,0);if(!Y.includes(y)&&Y.length)Y.unshift(y);
