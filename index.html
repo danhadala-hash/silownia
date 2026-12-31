@@ -418,7 +418,7 @@ function widokNowy(){const s=stan(),k=K.krok;
   o+='<h2>1. Wyślij do Claude</h2><p class="mut">Otwórz czat w projekcie SIŁOWNIA.</p><button class="cta" data-share>Udostępnij</button><button class="item szer" data-copy>Kopiuj wiadomość</button><details class="card"><summary class="mut">Zobacz wiadomość</summary><textarea id="k-msg" rows="12" readonly>'+esc(t)+'</textarea></details>'+
   '<h2>2. Wklej gotowy plan</h2><textarea id="k-plan" rows="7" placeholder="TRENING 1&#10;1. DB Press płaska | 4×8×20kg&#10;…">'+esc(K.wklejone)+'</textarea><button class="item szer" data-czytaj>Pokaż podgląd</button>';
   if(dni.length){const l=dni.flatMap(x=>x.rows.map(([n,v])=>[canon(n),serieZ(v)])),{d,p}=policz(l);
-   o+=(dni.length!==K.razy?'<p class="down">Uwaga: '+dni.length+' treningów, a wybrałeś '+K.razy+' w tygodniu.</p>':'')+dni.map(x=>'<h2>Trening '+esc(x.arkusz)+' · '+x.rows.reduce((a,r)=>a+serieZ(r[1]),0)+' serii</h2><div class="card">'+x.rows.map(([n,v])=>'<div class="row"><div class="name">'+esc(n)+'</div><div>'+esc(v)+'</div></div>').join('')+'</div>').join('')+
+   o+=(dni.length!==K.razy?'<p class="down">Uwaga: '+dni.length+' treningów, a wybrałeś '+K.razy+' w tygodniu.</p>':'')+dni.map(x=>'<h2>Dzień '+lit(x.arkusz)+' · '+x.rows.reduce((a,r)=>a+serieZ(r[1]),0)+' serii</h2><div class="card">'+x.rows.map(([n,v])=>'<div class="row"><div class="name">'+esc(n)+'</div><div>'+esc(v)+'</div></div>').join('')+'</div>').join('')+
    '<h2>Mięśnie w tym planie (serie na tydzień)</h2>'+mapa(d,p,12)+'<button class="cta" data-saveplan>'+(saving?'Zapisuję…':'Zapisz plan na Dysku')+'</button>'}
   o+=nav2('')}
  return o+'<p class="mut">'+esc(nnote)+'</p>'}
@@ -512,7 +512,7 @@ train(){const p=plans().find(x=>x.t&&x.n>=12);if(!p)return '<p class="mut">Brak 
   (d.alt?'':'<div class="sub">cel na następny raz</div><div class="f">'+[['cs','serie',d.s??s,'numeric'],['cr','powtórzenia',d.r??r,'text'],['ck','kg',d.k??k,'decimal']].map(([key,l,ph,mode])=>'<label>'+l+'<input data-i="'+i+'" data-k="'+key+'" value="'+esc(d[key]??'')+'" placeholder="'+esc(ph)+'" inputmode="'+mode+'" autocomplete="off"></label>').join('')+'</div>')+
   '<button class="done" data-ok="'+i+'" aria-pressed="'+!!d.ok+'">'+(d.ok?'✓ Zrobione':'Oznacz jako zrobione')+'</button></div>'}).join('');
  const c=draft.cardio,done=t.rows.filter(([n])=>draft.ex[n]?.ok).length;
- return '<div class="seg">'+order.map(i=>'<button data-day="'+i+'" aria-pressed="'+(i===day)+'">Trening '+esc(p.t[i].name)+'</button>').join('')+'</div>'+heroTrening(p,t,done)+
+ return '<div class="seg">'+order.map(i=>'<button data-day="'+i+'" aria-pressed="'+(i===day)+'">Dzień '+lit(p.t[i].name)+'</button>').join('')+'</div>'+heroTrening(p,t,done)+
   '<label>data treningu<input type="date" id="date" value="'+draft.data+'"></label>'+rows+
   '<h2>Cardio po treningu</h2><div class="card">'+polaCardio(c,'c')+'</div>'+
   '<button class="cta" data-finish>Zakończ trening</button><p class="mut">'+esc(note)+'</p>'+cofnijHtml()},
@@ -535,7 +535,7 @@ const TABS=[['train','Trening'],['plan','Plany'],['nowy','Nowy plan'],['ex','Ćw
 function status(t){$('status').textContent=t}
 function render(){
  if(!cfg){$('view').innerHTML='<h1>Połącz z Dyskiem</h1><p class="mut">Robisz to tylko raz.</p><label>adres skryptu (kończy się na /exec)<input id="url" type="url"></label><label>klucz<input id="key"></label><button class="cta" data-connect>Połącz</button><p class="mut">'+esc(note)+'</p>';$('nav').innerHTML='';return}
- if(arch!=null){const p=S.plans.find(x=>x.n===arch);$('view').innerHTML='<div class="seg"><button data-back>← Plany</button></div><h1>'+esc(p.title)+'</h1>'+rozpiska(p)+program(p)+(p.t||[]).map(t=>'<h2>'+esc(t.name)+'</h2>'+table(t)).join('')}
+ if(arch!=null){const p=S.plans.find(x=>x.n===arch);$('view').innerHTML='<div class="seg"><button data-back>← Plany</button></div><h1>'+esc(p.title)+'</h1>'+rozpiska(p)+program(p)+(p.t||[]).map(t=>'<h2>Dzień '+lit(t.name)+'</h2>'+table(t)).join('')}
  else $('view').innerHTML=V[tab]();
  document.querySelectorAll('#view .card .vals').forEach(x=>x.scrollLeft=x.scrollWidth);
  $('nav').innerHTML=TABS.map(([k,l])=>'<button data-tab="'+k+'" aria-current="'+(k===tab)+'">'+l+'</button>').join('')}
@@ -618,7 +618,7 @@ function miesnie(n){const c=canon(n);if(!c)return '';const[a,b]=czesci(c),op=l=>
 Object.assign(MIESNIE,{'Wide grip bench press':['ch_mid','tri_lat'],'Bench press':['ch_mid','tri_lat,d_front'],'Deficit push ups':['ch_mid','tri_lat'],'Powell rise':['d_rear','mid'],'Seated db shouler press':['d_front,d_side','tri_lat'],'Snatch grip RDL':['ham,glute','lowb'],'Hip thrust':['glute','ham'],'Db external rotation from knee':['d_rear',''],'Self assisted GHR':['ham','glute'],'Swiss ball rollout':['abs',''],'Back extensions':['lowb','glute,ham']});
 function seriePlanu(p){const w=[];
  if((p.t||[]).length){for(const t of p.t)for(const[n,v]of t.rows){const c=canon(n);if(!c||ROZGRZ.has(c))continue;
-  const x=[...v].reverse().find(x=>/^\s*\d{1,2}\s*[x×]/i.test(x));if(x)w.push([c,parseInt(x),'Trening '+t.name])}}
+  const x=[...v].reverse().find(x=>/^\s*\d{1,2}\s*[x×]/i.test(x));if(x)w.push([c,parseInt(x),'Dzień '+lit(t.name)])}}
  else for(const b of p.p||[])for(const[n,sr]of b.items){const c=canon(n);if(c&&!ROZGRZ.has(c)&&/^\s*\d{1,2}\s*[x×]/i.test(sr))w.push([c,parseInt(sr),b.name])}
  const G={};for(const[c,s]of w){const cz=czesci(c)[0],g=cz.length?CZ[cz[0]][0]:'Inne';
   const x=G[g]||(G[g]={s:0,cz:{},n:[]});x.s+=s;if(!cz.length)x.n.push(c);
@@ -626,7 +626,7 @@ function seriePlanu(p){const w=[];
  return G}
 const odmiana=n=>n===1?'seria':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'serie':'serii';
 function listaPartii(p,g){const G={a:[],b:[]},dni=[];
- if((p.t||[]).length)for(const t of p.t)for(const[n,v]of t.rows){const x=[...v].reverse().find(x=>/^\s*\d{1,2}\s*[x×]/i.test(x));dni.push([n,x,'Trening '+t.name])}
+ if((p.t||[]).length)for(const t of p.t)for(const[n,v]of t.rows){const x=[...v].reverse().find(x=>/^\s*\d{1,2}\s*[x×]/i.test(x));dni.push([n,x,'Dzień '+lit(t.name)])}
  else for(const b of p.p||[])for(const[n,sr]of b.items)dni.push([n,sr,b.name]);
  for(const[n,sr,t]of dni){const c=canon(n);if(!c||ROZGRZ.has(c)||!/^\s*\d{1,2}\s*[x×]/i.test(sr||''))continue;
   const[a,b]=czesci(c),w=l=>l.filter(k=>CZ[k]&&CZ[k][0]===g).map(k=>CZ[k][1]),glowne=w(a),pom=w(b);
@@ -687,6 +687,8 @@ function zapiszCardio(){const data=cform.data||today(),c=cardioOut(cform);
 const rower=r=>/rower elektryczny/i.test(r[3]);
 const minuty=s=>String(s||'').split(/[+\/]/).reduce((a,x)=>a+(parseInt(x)||0),0);
 const slupki=v=>{const max=Math.max(...v,1);return '<div class="bars">'+v.map((c,i)=>'<div>'+c+'<i style="height:'+(c/max*75)+'%"></i>'+M[i]+'</div>').join('')+'</div>'};
+/* dni planu pokazujemy jako A, B, C (w arkuszach zostają 1, 2, 3) */
+function lit(n){return /^\d+$/.test(String(n).trim())&&n>0&&n<27?String.fromCharCode(64+ +n):esc(n)}
 /* okienko na górze zakładki Trening */
 const WMIES=['w styczniu','w lutym','w marcu','w kwietniu','w maju','w czerwcu','w lipcu','w sierpniu','we wrześniu','w październiku','w listopadzie','w grudniu'];
 function heroTrening(p,t,done){const dzis=today(),ym=dzis.slice(0,7),m=+dzis.slice(5,7)-1;
@@ -696,7 +698,7 @@ function heroTrening(p,t,done){const dzis=today(),ym=dzis.slice(0,7),m=+dzis.sli
  const zrobione=licznik+czekaja.filter(d=>d.startsWith(ym)).length,nr=ost===dzis?zrobione:zrobione+1;
  const ile=ost?Math.round((Date.parse(dzis)-Date.parse(ost))/864e5):null;
  const kiedy=ile==null?'brak':ile===0?'dzisiaj':ile===1?'wczoraj':ile+' dni temu';
- return '<div class="hero"><div class="h-plan">Plan '+p.n+' · trening '+esc(t.name)+'</div><div class="h-nr"><span class="big">'+nr+'.</span><span>trening<br>'+WMIES[m]+'</span></div>'+
+ return '<div class="hero"><div class="h-plan">Plan '+p.n+' · dzień '+lit(t.name)+'</div><div class="h-nr"><span class="big">'+nr+'.</span><span>trening<br>'+WMIES[m]+'</span></div>'+
  '<div class="h-dol"><div><small>ostatni trening</small><b>'+kiedy+'</b></div><div><small>ćwiczenia</small><b>'+done+' z '+t.rows.length+'</b></div></div></div>'}
 
 function licznikSilowni(){const Y=Object.keys(S.counts).sort().reverse(),y=today().slice(0,4),all=new Set(S.plans.flatMap(dates));
@@ -717,9 +719,9 @@ function widokLicznika(){return '<div class="seg"><button data-sub="gym" aria-pr
 
 /* ===== cofnij ostatni trening ===== */
 function cofnijHtml(){const o=outbox.at(-1)||S.ostatni;if(!o)return '';
- return '<button class="item szer" data-cofnij>↩ Cofnij ostatni trening ('+pl(o.data)+', trening '+esc(o.arkusz)+')</button>'}
+ return '<button class="item szer" data-cofnij>↩ Cofnij ostatni trening ('+pl(o.data)+', dzień '+lit(o.arkusz)+')</button>'}
 async function cofnij(){const czeka=outbox.at(-1),o=czeka||S.ostatni;if(!o||busy){if(busy){note='Trwa synchronizacja, spróbuj za chwilę.';render()}return}
- if(!confirm('Cofnąć trening '+o.arkusz+' z '+full(o.data)+'? Wyniki i cele w arkuszu wrócą do poprzednich, licznik i cardio też.'))return;
+ if(!confirm('Cofnąć dzień '+lit(o.arkusz)+' z '+full(o.data)+'? Wyniki i cele w arkuszu wrócą do poprzednich, licznik i cardio też.'))return;
  if(czeka){outbox.pop();save('outbox',outbox);note='Trening usunięty (nie był jeszcze wysłany).';render();return}
  busy=true;status('Cofam…');
  try{await api({action:'cofnij',id:o.id});note='Trening cofnięty.';status('✓ Cofnięto')}catch(e){note='Nie cofnięto: '+e.message;status('')}
