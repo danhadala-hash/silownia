@@ -535,7 +535,7 @@ nowy(){return widokNowy()},
 body(){return widokPomiary()},
 count(){return widokLicznika()}};
 
-const TABS=[['train','Trening'],['plan','Plany'],['nowy','Nowy plan'],['ex','Ćwiczenia'],['cardio','Cardio'],['weight','Waga'],['body','Pomiary'],['count','Licznik']];
+const TABS=[['train','Trening'],['cardio','Cardio'],['weight','Waga'],['body','Pomiary'],['count','Licznik'],['plan','Plany'],['ex','Ćwiczenia'],['nowy','Nowy plan']];
 function status(t){$('status').textContent=t}
 function render(){
  if(!cfg){$('view').innerHTML='<h1>Połącz z Dyskiem</h1><p class="mut">Robisz to tylko raz.</p><label>adres skryptu (kończy się na /exec)<input id="url" type="url"></label><label>klucz<input id="key"></label><button class="cta" data-connect>Połącz</button><p class="mut">'+esc(note)+'</p>';$('nav').innerHTML='';return}
