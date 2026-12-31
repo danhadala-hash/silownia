@@ -15,9 +15,12 @@ h1{font-size:28px;margin:6px 0 4px;letter-spacing:-.02em}h2{font-size:13px;text-
 .hero{background:linear-gradient(135deg,#c8f542,#7fd85a);color:var(--on);border-radius:22px;padding:18px 20px;margin:8px 0 14px}
 .hero .big{font-size:52px;font-weight:800;line-height:1}
 .v.zm{border:1px dashed #f5a524;flex-basis:auto}.v.zm small{color:#f5a524}.v.zm em{display:block;font-size:12px;font-style:normal;opacity:.8}
+.data{border-top:1px solid rgba(255,255,255,.08)}.data>summary{display:flex;justify-content:space-between;align-items:center;padding:10px 0;cursor:pointer}
+.olow{background:none;border:1px solid rgba(255,255,255,.2);color:inherit;border-radius:10px;padding:6px 10px;font-size:13px}.edyt{padding:10px 0;border-top:1px solid #c5f54a}.edyt label{display:block;margin-bottom:8px}.edyt input{width:100%;box-sizing:border-box}
+.data .kv{font-size:13px;padding:3px 0;gap:10px}
 .h-plan{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
 .h-nr{display:flex;align-items:center;gap:12px;margin:8px 0 12px}.h-nr span:last-child{font-size:18px;font-weight:700;line-height:1.2}
-.h-dol{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid rgba(21,24,12,.2);padding-top:10px}.h-dol small{display:block;font-size:11px;opacity:.7}.h-dol b{font-size:16px}
+.h-dol{display:grid;gap:10px;border-top:1px solid rgba(21,24,12,.2);padding-top:10px}.h-dol small{display:block;font-size:11px;opacity:.7}.h-dol b{font-size:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:10px 0}
 .row{padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
 .name{font-weight:650}
@@ -536,7 +539,7 @@ const TABS=[['train','Trening'],['plan','Plany'],['nowy','Nowy plan'],['ex','Ćw
 function status(t){$('status').textContent=t}
 function render(){
  if(!cfg){$('view').innerHTML='<h1>Połącz z Dyskiem</h1><p class="mut">Robisz to tylko raz.</p><label>adres skryptu (kończy się na /exec)<input id="url" type="url"></label><label>klucz<input id="key"></label><button class="cta" data-connect>Połącz</button><p class="mut">'+esc(note)+'</p>';$('nav').innerHTML='';return}
- if(arch!=null){const p=S.plans.find(x=>x.n===arch);$('view').innerHTML='<div class="seg"><button data-back>← Plany</button></div><h1>'+esc(p.title)+'</h1>'+rozpiska(p)+program(p)+(p.t||[]).map(t=>'<h2>Dzień '+lit(t.name)+'</h2>'+table(t)).join('')}
+ if(arch!=null){const p=S.plans.find(x=>x.n===arch);$('view').innerHTML='<div class="seg"><button data-back>← Plany</button></div><h1>'+esc(p.title)+'</h1>'+rozpiska(p)+program(p)+dniPlanu(p)}
  else $('view').innerHTML=V[tab]();
  document.querySelectorAll('#view .card .vals').forEach(x=>x.scrollLeft=x.scrollWidth);
  $('nav').innerHTML=TABS.map(([k,l])=>'<button data-tab="'+k+'" aria-current="'+(k===tab)+'">'+l+'</button>').join('')}
@@ -589,13 +592,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.ok!=null){const t=current(),n=t.rows[+d.ok][0],x=draft.ex[n]||(draft.ex[n]={});x.ok=!x.ok;save('drafts',drafts);render();return}
  if('finish'in d){finish();return}
  if('weigh'in d){weigh();return}
+ if(klikEdycji(b)){e.preventDefault();return}
  if(noweKlik(b))return;
  if(d.range!=null){zakres=+d.range;const y=scrollY;render();scrollTo(0,y);return}
  if('measure'in d){zapiszPomiar();return}
  if(kreatorKlik(b))return;
  if(d.gr!=null){otw=otw===d.gr?null:d.gr;const y=scrollY;render();scrollTo(0,y);return}
  if(d.tab||d.plan||'back'in d)otw=null;
- if(d.tab){tab=d.tab;arch=ex=grupa=null}else if(d.day!=null){day=+d.day;pick={plan:draft.plan,i:day,data:today()};save('pick',pick);note=''}else if(d.plan)arch=+d.plan;else if(d.ex!=null)ex=d.ex;else if(d.grupa)grupa=d.grupa;else if('back'in d){if(ex)ex=null;else arch=grupa=null}else return;
+ if(d.tab){tab=d.tab;arch=ex=grupa=null}else if(d.day!=null){day=+d.day;pick={plan:draft.plan,i:day,data:today()};save('pick',pick);note=''}else if(d.plan)arch=+d.plan;else if(d.ex!=null)ex=d.ex;else if(d.grupa)grupa=d.grupa;else if('back'in d){if(ex)ex=null;else{arch=grupa=null;edycja=null;enote=''}}else return;
  render();if(!('day'in d))scrollTo(0,0)});
 document.addEventListener('input',e=>{const el=e.target,d=el.dataset;
  if(el.id==='q'){q=el.value;$('list').innerHTML=listaCwiczen(history());return}
@@ -697,10 +701,35 @@ function heroTrening(p,t,done){const dzis=today(),ym=dzis.slice(0,7),m=+dzis.sli
  // ta sama liczba co w Liczniku + treningi jeszcze niewysłane
  const licznik=(S.counts[dzis.slice(0,4)]||[])[m]??new Set(S.plans.flatMap(dates).filter(d=>d.startsWith(ym))).size;
  const zrobione=licznik+czekaja.filter(d=>d.startsWith(ym)).length,nr=ost===dzis?zrobione:zrobione+1;
- const ile=ost?Math.round((Date.parse(dzis)-Date.parse(ost))/864e5):null;
- const kiedy=ile==null?'brak':ile===0?'dzisiaj':ile===1?'wczoraj':ile+' dni temu';
  return '<div class="hero"><div class="h-plan">Plan '+p.n+' · dzień '+lit(t.name)+'</div><div class="h-nr"><span class="big">'+nr+'.</span><span>trening<br>'+WMIES[m]+'</span></div>'+
- '<div class="h-dol"><div><small>ostatni trening</small><b>'+kiedy+'</b></div><div><small>ćwiczenia</small><b>'+done+' z '+t.rows.length+'</b></div></div></div>'}
+ '<div class="h-dol"><div><small>ćwiczenia</small><b>'+done+' z '+t.rows.length+'</b></div></div></div>'}
+
+/* Plany: dni zwinięte, w środku daty z podglądem i edycją */
+let edycja=null,enote='';
+function dniPlanu(p){return '<h2>Treningi</h2>'+(enote?'<p class="mut">'+esc(enote)+'</p>':'')+(p.t||[]).map(t=>{
+ const kol=t.dates.map((d,i)=>({d,i})).filter(x=>x.d).sort((a,b)=>a.d<b.d?-1:1),cel=t.dates.length?t.rows.filter(([,v])=>v.some((x,i)=>x&&!t.dates[i])):[];
+ const k=p.n+'/'+t.name;
+ const lista=(i)=>t.rows.map(([n,v])=>'<div class="kv"><span>'+esc(n)+'</span><b>'+esc(v[i]||'–')+'</b></div>').join('');
+ return '<details class="card pm" data-p="dz'+k+'"'+(otwP.has('dz'+k)?' open':'')+'><summary><div class="kv"><span class="name">Dzień '+lit(t.name)+'</span><b>'+kol.length+' tr.</b></div></summary>'+
+ kol.map(({d,i})=>{if(edycja&&edycja.k===k&&edycja.stara===d)return formularz(t);
+  const kd='d'+k+d;return '<details class="data" data-p="'+kd+'"'+(otwP.has(kd)?' open':'')+'><summary><span>'+full(d)+'</span>'+(p.n>=12?'<button class="olow" data-edytuj="'+k+'" data-kiedy="'+d+'">✎ edytuj</button>':'')+'</summary>'+lista(i)+'</details>'}).join('')+
+ (cel.length?'<details class="data" data-p="c'+k+'"'+(otwP.has('c'+k)?' open':'')+'><summary><span>cel na następny raz</span></summary>'+cel.map(([n,v])=>'<div class="kv"><span>'+esc(n)+'</span><b>'+esc(v.find((x,i)=>x&&!t.dates[i]))+'</b></div>').join('')+'</details>':'')+'</details>'}).join('')}
+function formularz(t){return '<div class="edyt"><label>data<input type="date" data-ed="nowa" value="'+edycja.nowa+'"></label>'+
+ t.rows.map(([n],i)=>'<label>'+esc(n)+'<input data-ed="'+i+'" value="'+esc(edycja.w[i])+'" autocomplete="off" placeholder="–"></label>').join('')+
+ '<button class="cta" data-zapisz-ed>Zapisz zmiany</button><button class="item" data-anuluj-ed>Anuluj</button></div>'}
+function klikEdycji(b){const d=b.dataset,plan=()=>S.plans.find(x=>x.n===arch);
+ if(d.edytuj){if(!(S.wersja>=3)){enote='Żeby edytować, wklej najpierw nowy skrypt Google.';render();return true}
+  const t=plan().t.find(t=>plan().n+'/'+t.name===d.edytuj),i=t.dates.indexOf(d.kiedy);
+  edycja={k:d.edytuj,arkusz:t.name,stara:d.kiedy,nowa:d.kiedy,w:t.rows.map(([,v])=>v[i]||'')};enote='';render();return true}
+ if('anulujEd'in d){edycja=null;enote='';render();return true}
+ if('zapiszEd'in d){const e=edycja,t=plan().t.find(t=>t.name===e.arkusz);
+  if(!e.nowa){enote='Wybierz datę.';render();return true}
+  if(!confirm('Zapisać zmiany w arkuszu (trening z '+full(e.stara)+')?'))return true;
+  b.disabled=true;status('Zapisuję…');
+  api({action:'edytuj',edycja:{plan:arch,arkusz:e.arkusz,stara:e.stara,nowa:e.nowa,wyniki:t.rows.map(([n],i)=>({nazwa:n,wynik:e.w[i].trim()}))}})
+   .then(()=>{edycja=null;enote='Zapisano.';status('✓ Zapisano');render()}).catch(err=>{enote='Nie zapisano: '+err.message;status('');render()});return true}
+ return false}
+document.addEventListener('input',e=>{const k=e.target.dataset.ed;if(k==null||!edycja)return;if(k==='nowa')edycja.nowa=e.target.value;else edycja.w[+k]=e.target.value});
 
 function licznikSilowni(){const Y=Object.keys(S.counts).sort().reverse(),y=today().slice(0,4),all=new Set(S.plans.flatMap(dates));
  const months=y=>(S.counts[y]||Array(12).fill(null)).map((c,i)=>c??[...all].filter(d=>d.startsWith(y+'-'+String(i+1).padStart(2,'0'))).length);
