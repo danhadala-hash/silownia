@@ -390,10 +390,10 @@ function wiadomosc(){const h=history(),p=biezacy(),od=dniWstecz(60),s=stan();
  '','Obecny plan (nie powtarzaj bez potrzeby): '+[...uzyte()].join(', ')+'.',
  '','Ostatnie wyniki:',...(hist.length?hist:['- brak']),
  '','Najpierw pokaż krok 1 do akceptacji. Po akceptacji zamiast Excela podaj sam blok tekstu w tym formacie (to wkleję do aplikacji), ciężary tylko na tydzień 1:',
- 'TRENING 1','1. Nazwa ćwiczenia | 4×8×50kg','2. Nazwa ćwiczenia | 3×12×14kg','TRENING 2','1. ...','KONIEC'].join('\n')}
+ 'TRENING A','1. Nazwa ćwiczenia | 4×8×50kg','2. Nazwa ćwiczenia | 3×12×14kg','TRENING B','1. ...','KONIEC'].join('\n')}
 function czytajPlanTekst(t){const dni=[];let d=null;
  for(let l of String(t).split('\n')){l=l.replace(/\*\*|`|^#+\s*/g,'').trim().replace(/^\|\s*|\s*\|$/g,'');
-  if(/^KONIEC/i.test(l))break;const h=l.match(/^TRENING\s*(\d+)/i);if(h){d={arkusz:h[1],rows:[]};dni.push(d);continue}
+  if(/^KONIEC/i.test(l))break;const h=l.match(/^(?:TRENING|DZIE[ŃN])\s*(\d+|[A-H])\b/i);if(h){d={arkusz:lit(h[1].toUpperCase()),rows:[]};dni.push(d);continue}
   const m=d&&l.match(/^(?:\d+[ab]?[.)]|-)\s*([^|]+?)\s*\|\s*([^|]+)/);if(m&&/\d/.test(m[2]))d.rows.push([(d.rows.length+1)+'. '+m[1].trim(),m[2].trim()])}
  return dni.filter(x=>x.rows.length)}
 
@@ -416,7 +416,7 @@ function widokNowy(){const s=stan(),k=K.krok;
   (T.length>1?'<button class="item" data-inne>↻ Inne propozycje</button>':'')+nav2(G.indexOf(g)<G.length-1?'Następna partia':'Dalej')}
  if(k===6){const t=wiadomosc(),dni=czytajPlanTekst(K.wklejone);
   o+='<h2>1. Wyślij do Claude</h2><p class="mut">Otwórz czat w projekcie SIŁOWNIA.</p><button class="cta" data-share>Udostępnij</button><button class="item szer" data-copy>Kopiuj wiadomość</button><details class="card"><summary class="mut">Zobacz wiadomość</summary><textarea id="k-msg" rows="12" readonly>'+esc(t)+'</textarea></details>'+
-  '<h2>2. Wklej gotowy plan</h2><textarea id="k-plan" rows="7" placeholder="TRENING 1&#10;1. DB Press płaska | 4×8×20kg&#10;…">'+esc(K.wklejone)+'</textarea><button class="item szer" data-czytaj>Pokaż podgląd</button>';
+  '<h2>2. Wklej gotowy plan</h2><textarea id="k-plan" rows="7" placeholder="TRENING A&#10;1. DB Press płaska | 4×8×20kg&#10;…">'+esc(K.wklejone)+'</textarea><button class="item szer" data-czytaj>Pokaż podgląd</button>';
   if(dni.length){const l=dni.flatMap(x=>x.rows.map(([n,v])=>[canon(n),serieZ(v)])),{d,p}=policz(l);
    o+=(dni.length!==K.razy?'<p class="down">Uwaga: '+dni.length+' treningów, a wybrałeś '+K.razy+' w tygodniu.</p>':'')+dni.map(x=>'<h2>Dzień '+lit(x.arkusz)+' · '+x.rows.reduce((a,r)=>a+serieZ(r[1]),0)+' serii</h2><div class="card">'+x.rows.map(([n,v])=>'<div class="row"><div class="name">'+esc(n)+'</div><div>'+esc(v)+'</div></div>').join('')+'</div>').join('')+
    '<h2>Mięśnie w tym planie (serie na tydzień)</h2>'+mapa(d,p,12)+'<button class="cta" data-saveplan>'+(saving?'Zapisuję…':'Zapisz plan na Dysku')+'</button>'}
@@ -441,7 +441,7 @@ function kreatorKlik(b){const d=b.dataset;const G=grupyWybor();let gora=false;
  else if('inne'in d)K.str++;
  else if('dalej'in d){gora=true;nnote='';if(K.krok===5&&K.gi<G.length-1){K.gi++;K.str=0}else K.krok=Math.min(6,K.krok+1)}
  else if('wstecz'in d){gora=true;nnote='';if(K.krok===5&&K.gi>0){K.gi--;K.str=0}else K.krok--}
- else if('czytaj'in d){nnote=czytajPlanTekst(K.wklejone).length?'':'Nie rozpoznaję planu. Potrzebne linie „TRENING 1” i „1. Nazwa | 4×8×50kg”.'}
+ else if('czytaj'in d){nnote=czytajPlanTekst(K.wklejone).length?'':'Nie rozpoznaję planu. Potrzebne linie „TRENING A” i „1. Nazwa | 4×8×50kg”.'}
  else if('copy'in d){kopiuj();return true}
  else if('share'in d){if(navigator.share)navigator.share({text:wiadomosc()}).catch(e=>{if(e.name!=='AbortError')kopiuj()});else kopiuj();return true}
  else if('saveplan'in d){zapiszPlan();return true}
